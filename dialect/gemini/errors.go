@@ -74,10 +74,12 @@ func IsBareInvalidArgumentBody(status int, body []byte) bool {
 // IsTransient reports whether err is Gemini declining to serve this
 // request right now — 429 RESOURCE_EXHAUSTED or 503 UNAVAILABLE — as
 // opposed to declining it at all, or a stream cut short after it began
-// (ErrIncompleteStream), which the same call is likely to complete. The adapter does not need it: package
-// retry already retries those at the HTTP layer, with Retry-After
-// visible. It is exported for a product's own model-level policy, which
-// sees what the transport gave up on (core-agent's RetryPolicy).
+// (ErrIncompleteStream), which the same call is likely to complete. The
+// adapter does not need it for those HTTP statuses: package retry already
+// retries them at the HTTP layer, with Retry-After visible. A cut stream
+// arrives on a 200, after the body began, so retry never sees it. It is
+// exported for a product's own model-level policy, which sees what the
+// transport gave up on (core-agent's RetryPolicy).
 //
 // The typed genai.APIError check is exact and tried first; a typed
 // error that is neither code is a definite no. The text fallback pairs

@@ -408,11 +408,12 @@ func hold(seq iter.Seq2[*llm.Response, error], yield func(*llm.Response, error) 
 // that an agent loop would otherwise sit on forever.
 //
 // When a stream ended with content but no error, and no response gave a
-// finish reason or an error code (a blocked prompt carries one), the answer
-// was cut short: it ends in ErrIncompleteStream instead. A unary answer
-// arrives whole or not at all, so only a stream is judged so. The last non-partial response, the aggregate an agent loop
-// records as the turn, is held until the sequence ends and dropped in that
-// case, so a retry above sees no complete answer and can re-send.
+// finish reason or an error code or message (a blocked prompt carries
+// them), the answer was cut short: it ends in ErrIncompleteStream instead.
+// A unary answer arrives whole or not at all, so only a stream is judged
+// so. The last non-partial response, the aggregate an agent loop records
+// as the turn, is held until the sequence ends and dropped in that case,
+// so a retry above sees no complete answer and can re-send.
 func emptyTail(inner iter.Seq2[*llm.Response, error], stream bool) iter.Seq2[*llm.Response, error] {
 	return func(yield func(*llm.Response, error) bool) {
 		sawUsable, sawError, sawFinish := false, false, false
@@ -423,7 +424,7 @@ func emptyTail(inner iter.Seq2[*llm.Response, error], stream bool) iter.Seq2[*ll
 			} else if usable(resp) {
 				sawUsable = true
 			}
-			if resp != nil && (resp.FinishReason != "" || resp.ErrorCode != "") {
+			if resp != nil && (resp.FinishReason != "" || resp.ErrorCode != "" || resp.ErrorMessage != "") {
 				sawFinish = true
 			}
 			if err == nil && resp != nil && !resp.Partial {

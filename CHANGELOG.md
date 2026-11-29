@@ -12,6 +12,12 @@
   the turn isn't yielded. `gemini.IsTransient` counts it, so a model-level
   retry policy such as core-agent's re-sends the call. Unary answers, and
   streams that finish or end in a blocked prompt, are unchanged.
+- **Gemini reads `FINISH_REASON_UNSPECIFIED` as no finish reason.** It is
+  the enum's zero, so a response that carries it has an empty
+  `FinishReason`, and a candidate with no parts no longer reports it as its
+  `ErrorCode`: a stream cut after such a chunk still ends in
+  `ErrIncompleteStream`, and an answer with nothing else ends in
+  `ErrEmptyResponse`.
 
 ## v0.16.1 (2026-11-29)
 
